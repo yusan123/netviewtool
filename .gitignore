@@ -1,0 +1,48 @@
+# Built application files
+*.apk
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+
+# Gradle files
+.gradle/
+build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# IntelliJ
+*.iml
+.idea/
+
+# Keystore files
+*.jks
+*.keystore
+
+# Android Studio Navigation editor temp files
+.navigation/
+
+# Android Studio captures folder
+captures/
+
+# Android ProGuard
+proguard-*.txt
+proguard-project.txt
+
+# OS specific files
+.DS_Store
+Thumbs.db
+/.kotlin/errors/errors-1779953747247.log
+/.kotlin/errors/errors-1779953747304.log
+/.kotlin/errors/errors-1779953895801.log
+/.kotlin/errors/errors-1779953895802.log
