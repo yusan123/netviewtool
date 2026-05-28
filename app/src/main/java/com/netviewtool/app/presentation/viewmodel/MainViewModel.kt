@@ -21,8 +21,6 @@ package com.netviewtool.app.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.netviewtool.app.data.model.AppNetworkUsage
-import com.netviewtool.app.data.model.NetworkType
-import com.netviewtool.app.data.repository.NetworkRepository
 import com.netviewtool.app.domain.usecase.GetAppNetworkUsageUseCase
 import com.netviewtool.app.domain.usecase.MonitorNetworkUseCase
 import com.netviewtool.app.service.ServiceManager
@@ -42,14 +40,12 @@ import javax.inject.Inject
  * 负责管理主页面的 UI 状态和业务逻辑，包括网络监控服务的控制
  *
  * @property getAppNetworkUsageUseCase 获取应用网络使用情况的用例
- * @property networkRepository 网络数据仓库
  * @property monitorNetworkUseCase 网络监控用例
  * @property serviceManager 服务管理器
  */
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val getAppNetworkUsageUseCase: GetAppNetworkUsageUseCase,
-    private val networkRepository: NetworkRepository,
     private val monitorNetworkUseCase: MonitorNetworkUseCase,
     private val serviceManager: ServiceManager
 ) : ViewModel() {
@@ -57,14 +53,6 @@ class MainViewModel @Inject constructor(
     /** 应用网络使用情况数据流 */
     private val _appNetworkUsage = MutableStateFlow<List<AppNetworkUsage>>(emptyList())
     val appNetworkUsage: StateFlow<List<AppNetworkUsage>> = _appNetworkUsage.asStateFlow()
-
-    /** 当前网络类型数据流 */
-    private val _networkType = MutableStateFlow(NetworkType.NONE)
-    val networkType: StateFlow<NetworkType> = _networkType.asStateFlow()
-
-    /** 选中的网络类型过滤器 */
-    private val _selectedNetworkType = MutableStateFlow<NetworkType?>(null)
-    val selectedNetworkType: StateFlow<NetworkType?> = _selectedNetworkType.asStateFlow()
 
     /** 加载状态 */
     private val _isLoading = MutableStateFlow(false)
@@ -85,26 +73,17 @@ class MainViewModel @Inject constructor(
 
     /**
      * 初始化数据收集
-     * 开始收集应用网络使用情况和网络类型的数据流
+     * 开始收集应用网络使用情况的数据流
      */
     private fun initializeDataCollection() {
         getAppNetworkUsageUseCase.getAppNetworkUsageFlow()
             .onEach { usageList ->
-                _appNetworkUsage.value = filterByNetworkType(usageList)
+                _appNetworkUsage.value = usageList
                 _isLoading.value = false
             }
             .catch { exception ->
                 _errorMessage.value = "获取网络数据失败: ${exception.message}"
                 _isLoading.value = false
-            }
-            .launchIn(viewModelScope)
-
-        networkRepository.getNetworkTypeFlow()
-            .onEach { type ->
-                _networkType.value = type
-            }
-            .catch { exception ->
-                _errorMessage.value = "获取网络类型失败: ${exception.message}"
             }
             .launchIn(viewModelScope)
 
@@ -117,20 +96,6 @@ class MainViewModel @Inject constructor(
     }
 
     /**
-     * 根据选中的网络类型过滤应用列表
-     *
-     * @param appList 完整的应用列表
-     * @return 过滤后的应用列表
-     */
-    private fun filterByNetworkType(appList: List<AppNetworkUsage>): List<AppNetworkUsage> {
-        return when (_selectedNetworkType.value) {
-            NetworkType.NONE, null -> appList
-            NetworkType.WIFI -> appList.filter { it.packageName.contains("wifi", ignoreCase = true) }
-            NetworkType.MOBILE -> appList.filter { !it.packageName.contains("wifi", ignoreCase = true) }
-        }
-    }
-
-    /**
      * 刷新数据
      * 手动触发数据刷新
      */
@@ -139,16 +104,6 @@ class MainViewModel @Inject constructor(
             _isLoading.value = true
             _errorMessage.value = null
         }
-    }
-
-    /**
-     * 设置网络类型过滤器
-     *
-     * @param type 要过滤的网络类型
-     */
-    fun setNetworkFilter(type: NetworkType) {
-        _selectedNetworkType.value = type
-        refreshData()
     }
 
     /**

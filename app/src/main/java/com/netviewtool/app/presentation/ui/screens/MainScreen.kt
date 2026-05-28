@@ -53,9 +53,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.netviewtool.app.R
-import com.netviewtool.app.data.model.NetworkType
 import com.netviewtool.app.presentation.ui.components.AppNetworkItem
-import com.netviewtool.app.presentation.ui.components.NetworkTypeSelector
 import com.netviewtool.app.presentation.viewmodel.MainViewModel
 
 /**
@@ -82,7 +80,6 @@ fun MainScreen(
     isNetworkMonitorRunning: Boolean = false
 ) {
     val appNetworkUsage by viewModel.appNetworkUsage.collectAsState()
-    val networkType by viewModel.networkType.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
 
@@ -120,15 +117,6 @@ fun MainScreen(
                 .padding(paddingValues)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            NetworkTypeSelector(
-                selectedType = viewModel.selectedNetworkType.value ?: NetworkType.NONE,
-                onTypeSelected = { type ->
-                    viewModel.setNetworkFilter(type)
-                }
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
             ServiceControlPanel(
                 isFloatWindowRunning = isFloatWindowRunning,
                 isNetworkMonitorRunning = isNetworkMonitorRunning,
